@@ -39,4 +39,10 @@ return [
         'api_key'=>env('GOOGLE_MAPS_API_KEY', null),
     ],
 
+    // The CRM's "Write to us in WhatsApp" widget (CRM: Settings -> WhatsApp widget).
+    'crm' => [
+        'url' => env('CRM_URL', 'https://ifta-calculator.com:8999'),
+        'wa_widget_key' => env('CRM_WA_WIDGET_KEY'),
+    ],
+
 ];

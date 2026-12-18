@@ -29,5 +29,8 @@
 
     <!-- Vendor Scripts -->
     @include('layouts.partials.scripts')
+
+    <!-- WhatsApp button of the CRM -->
+    @include('layouts.partials.crm-whatsapp')
   </body>
 </html> 

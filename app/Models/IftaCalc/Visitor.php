@@ -15,6 +15,7 @@ class Visitor extends Model
         'is_mobile',
         'gclientid',
         'fbp',
+        'uetvid',
         'user_id',
         'meta'
 

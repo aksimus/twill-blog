@@ -160,6 +160,56 @@ window.getClientIdFromCookie = function () {
   return null;
 };
 
+window.getCookieValue = function (name) {
+  const cookie = document.cookie
+    .split('; ')
+    .find(row => row.startsWith(name + '='));
+  if (!cookie) {
+    return null;
+  }
+  try {
+    return decodeURIComponent(cookie.slice(name.length + 1));
+  } catch (e) {
+    return cookie.slice(name.length + 1);
+  }
+};
+
+window.normalizeUetId = function (value) {
+  if (!value || value === 'N') {
+    return null;
+  }
+  const id = String(value).split('|')[0].trim();
+  return id && id !== 'N' ? id : null;
+};
+
+window.normalizeMsclkid = function (value) {
+  if (!value || value === 'N') {
+    return null;
+  }
+  const id = String(value).trim().replace(/-1N$/i, '').replace(/-[01]$/, '');
+  return id && id !== 'N' ? id : null;
+};
+
+window.getUetVidFromCookie = function () {
+  return normalizeUetId(getCookieValue('_uetvid'));
+};
+
+window.getUetSidFromCookie = function () {
+  return normalizeUetId(getCookieValue('_uetsid'));
+};
+
+window.getMsclkid = function () {
+  const fromCookie = normalizeMsclkid(getCookieValue('_uetmsclkid'));
+  if (fromCookie) {
+    return fromCookie;
+  }
+  try {
+    return normalizeMsclkid(new URLSearchParams(window.location.search).get('msclkid'));
+  } catch (e) {
+    return null;
+  }
+};
+
 
 window.addEventListener('business_logic_event', (event) => {
   _sendEvent(event.detail);
@@ -200,6 +250,9 @@ function runInitEvent() {
     const gclientid = getClientIdFromCookie();
     const fbp = getFbpFromCookie();
     const fbc = getFbcFromCookie();
+    const uetvid = getUetVidFromCookie();
+    const uetsid = getUetSidFromCookie();
+    const msclkid = getMsclkid();
 
 
     const eventId = uuidv4();
@@ -209,12 +262,15 @@ function runInitEvent() {
       gclientid,
       fbp,
       fbc,
+      uetvid,
+      uetsid,
+      msclkid,
       event_id: eventId,
       ...browserData
     });
 
-    // run only if both are NOT empty
-    if ((gclientid && fbp) || (attempts >= maxAttempts)) {
+    // run only if tracking ids are present; UET cookies can appear after GTM/bat.js
+    if ((gclientid && fbp && uetvid) || (attempts >= maxAttempts)) {
       clearInterval(timer); // stop if success
     }
 

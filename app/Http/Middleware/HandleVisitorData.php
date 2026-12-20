@@ -47,6 +47,7 @@ class HandleVisitorData
             'utm_content'  => $request->query('utm_content'),
             'fbclid'=> $request->query('fbclid'),
             'gclid'=> $request->query('gclid'),
+            'msclkid'=> $request->query('msclkid'),
             'date'=>date('Y-m-d')
         ];
         $isMobile = preg_match('/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i', $request->userAgent());

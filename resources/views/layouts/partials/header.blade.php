@@ -14,7 +14,7 @@
 
       </div>
       <div class="offcanvas-header border-top">
-        <a data-vue-calculator class="btn btn-primary w-100">
+        <a data-vue-calculator data-show-signup data-signup-layout="stack" class="btn btn-outline-primary w-100">
           <i class="bx bx-user fs-4 lh-1 me-1"></i>
           &nbsp;Open Calculator
         </a>
@@ -26,7 +26,7 @@
     <button type="button" class="navbar-toggler" data-bs-toggle="offcanvas" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
-    <a data-vue-calculator  class="btn btn-primary btn-sm fs-sm rounded d-none d-lg-inline-flex" >
+    <a data-vue-calculator data-show-signup data-signup-layout="inline" class="btn btn-primary btn-sm fs-sm rounded d-none d-lg-inline-flex" >
       <i class="bx bx-user fs-5 lh-1 me-1"></i>
       &nbsp;Open Calculator
     </a>

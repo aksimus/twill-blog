@@ -35,7 +35,9 @@ calculatorButtons.forEach((element) => {
     target: element.getAttribute('target') || '_self',
     rel: element.getAttribute('rel') || '',
     buttonText: element.getAttribute('data-text') || element.textContent.trim(),
-    iconClass: element.getAttribute('data-icon') || 'bx bx-user fs-5 lh-1 me-1'
+    iconClass: element.getAttribute('data-icon') || 'bx bx-user fs-5 lh-1 me-1',
+    showSignUp: element.hasAttribute('data-show-signup'),
+    signupLayout: element.getAttribute('data-signup-layout') || 'inline'
   };
 
   new Vue({

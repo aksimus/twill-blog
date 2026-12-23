@@ -1,9 +1,15 @@
   <template>
-    <div class="calculator-button-wrapper">
+    <div
+      class="calculator-button-wrapper"
+      :class="{
+        'calculator-button-wrapper--stack': showSignUp && !user && signupLayout === 'stack',
+        'calculator-button-wrapper--inline': showSignUp && !user && signupLayout === 'inline'
+      }"
+    >
       <!-- User not logged in - show Sign In and Sign Up buttons -->
       <template v-if="!user">
         <a 
-        :class="cssClass"
+        :class="loginClass"
           :href="href"
           :target="target"
           :rel="rel"
@@ -13,6 +19,12 @@
           <span v-if="showSpace && showIcons">&nbsp;&nbsp;</span>
           {{ signInText }}
         </a>
+        <a
+          v-if="showSignUp"
+          :class="signupClass"
+          href="/mileage/register"
+          @click="signUp"
+        >Sign Up</a>
 
       </template>
 
@@ -82,7 +94,15 @@
       },
       signInText: {
         type: String,
-        default: 'Sign In'
+        default: 'Log In'
+      },
+      showSignUp: {
+        type: Boolean,
+        default: false
+      },
+      signupLayout: {
+        type: String,
+        default: 'inline'
       },
       signUpText: {
         type: String,
@@ -100,6 +120,21 @@
     computed: {
     ...mapGetters(vuexModuleAuth, { checkToken: 'token' }),
     ...mapGetters(vuexModuleAuth, { user: 'user' }),
+    loginClass() {
+      if (this.showSignUp && this.signupLayout === 'stack') {
+        return 'btn btn-outline-primary w-100';
+      }
+      if (this.showSignUp) {
+        return this.cssClass.replace('btn-primary', 'btn-outline-primary');
+      }
+      return this.cssClass;
+    },
+    signupClass() {
+      if (this.signupLayout === 'stack') {
+        return 'btn btn-primary w-100';
+      }
+      return this.cssClass;
+    },
     },
     methods: {
       handleClick(event) {
@@ -132,5 +167,16 @@
   <style scoped>
   .calculator-button-wrapper {
     display: inline-block;
+  }
+  .calculator-button-wrapper--stack {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+  }
+  .calculator-button-wrapper--inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
   }
   </style>

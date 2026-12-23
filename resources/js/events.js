@@ -160,6 +160,14 @@ window.getClientIdFromCookie = function () {
   return null;
 };
 
+window.getGaSessionId = function () {
+  const ids = document.cookie.split('; ')
+    .filter(c => c.startsWith('_ga_BQYXC2M2G0='))
+    .map(c => (decodeURIComponent(c).match(/=GS\d+\.[\d-]+\.s?(\d+)/) || [])[1])
+    .filter(Boolean).map(Number);
+  return ids.length ? String(Math.max(...ids)) : null; // самая свежая
+};
+
 window.getCookieValue = function (name) {
   const cookie = document.cookie
     .split('; ')
@@ -248,6 +256,7 @@ function runInitEvent() {
     attempts++;
 
     const gclientid = getClientIdFromCookie();
+    const gasessionid = getGaSessionId();
     const fbp = getFbpFromCookie();
     const fbc = getFbcFromCookie();
     const uetvid = getUetVidFromCookie();
@@ -260,6 +269,7 @@ function runInitEvent() {
     _sendEvent({
       event: 'app_init',
       gclientid,
+      gasessionid,
       fbp,
       fbc,
       uetvid,
@@ -270,7 +280,7 @@ function runInitEvent() {
     });
 
     // run only if tracking ids are present; UET cookies can appear after GTM/bat.js
-    if ((gclientid && fbp && uetvid) || (attempts >= maxAttempts)) {
+    if ((gclientid && gasessionid && fbp && uetvid) || (attempts >= maxAttempts)) {
       clearInterval(timer); // stop if success
     }
 

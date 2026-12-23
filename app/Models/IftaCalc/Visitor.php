@@ -14,6 +14,7 @@ class Visitor extends Model
         'ui_verified',
         'is_mobile',
         'gclientid',
+        'gasessionid',
         'fbp',
         'uetvid',
         'user_id',

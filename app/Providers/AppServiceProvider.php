@@ -4,15 +4,19 @@ namespace App\Providers;
 
 use A17\Twill\Facades\TwillAppSettings;
 use A17\Twill\Services\Settings\SettingsGroup;
+use Illuminate\Foundation\Support\Providers\RouteServiceProvider;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade;
 use App\Helpers\UrlHelper;
 use App\Services\SeoMetaService;
 use A17\Twill\Facades\TwillNavigation;
 use A17\Twill\View\Components\Navigation\NavigationLink;
+use Mcamara\LaravelLocalization\Traits\LoadsTranslatedCachedRoutes;
 
 class AppServiceProvider extends ServiceProvider
 {
+	use LoadsTranslatedCachedRoutes;
+
 	public function register()
 	{
 		// Register SEO Meta Service
@@ -23,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
 
 	public function boot(): void
 	{
+		// Load per-locale cached routes so /es and /ru keep working after route:trans:cache.
+		RouteServiceProvider::loadCachedRoutesUsing(fn () => $this->loadCachedRoutes());
+
 		// Register Blade directive for localized URLs
 		Blade::directive('localizedUrl', function ($expression) {
 			return "<?php echo \\App\\Helpers\\UrlHelper::localizedUrl($expression); ?>";

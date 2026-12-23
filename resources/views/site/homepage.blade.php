@@ -11,7 +11,9 @@
 
   @include('site.homepage-promo-section')
 
-    <div id="front-page-demo-widget" style="min-height: 450px;"></div>
+    <div id="front-page-demo-widget">
+      <div class="home-shell__image"></div>
+    </div>
 
     <main>
       @include('site.homepage-main-section')

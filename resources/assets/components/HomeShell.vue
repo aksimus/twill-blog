@@ -88,15 +88,28 @@ export default {
 }
 
 .home-shell__image {
-  width: 100%;
   height: 350px;
-
   padding: 10px;
+  width: 100%;
+  background: #2b3338 url(/img/highway-desktop.webp) no-repeat 50% / cover;
+  background-image: -webkit-image-set(
+    url(/img/highway-desktop.avif) type("image/avif"),
+    url(/img/highway-desktop.webp) type("image/webp"));
+  background-image: image-set(
+    url(/img/highway-desktop.avif) type("image/avif"),
+    url(/img/highway-desktop.webp) type("image/webp"));
+}
 
-  background: hsl(0, 0%, 100%)
-                url('/img/highway.webp')
-                no-repeat
-                center / auto 100%;
+@media (max-width: 480px) {
+  .home-shell__image {
+    background-image: url(/img/highway-mobile.webp);
+    background-image: -webkit-image-set(
+      url(/img/highway-mobile.avif) type("image/avif"),
+      url(/img/highway-mobile.webp) type("image/webp"));
+    background-image: image-set(
+      url(/img/highway-mobile.avif) type("image/avif"),
+      url(/img/highway-mobile.webp) type("image/webp"));
+  }
 }
 
 @media (min-width: 360px) {
@@ -108,15 +121,6 @@ export default {
     & > *:last-child {
       padding: 0 24px;
     }
-  }
-}
-
-@media (min-width: 590px) {
-  .home-shell__image {
-    background: hsl(0, 0%, 100%)
-                url('/img/highway.webp')
-                no-repeat
-                center / 100% auto;
   }
 }
 </style>

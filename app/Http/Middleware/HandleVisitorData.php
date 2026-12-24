@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cookie;
 use App\Models\IftaCalc\Visitor as Visitor;
 use App\Models\IftaCalc\Visit as Visit;
 use App\Events\NewVisit;
+use App\Security\IgnoredVisitUserAgent;
  
 
 class HandleVisitorData
@@ -23,6 +24,10 @@ class HandleVisitorData
     public function handle($request, Closure $next)
     {
 
+        if (IgnoredVisitUserAgent::matches($request->userAgent())) {
+            return $next($request);
+        }
+
         $userId =  auth()->check() ? auth()->id() : null;
 
         
@@ -32,9 +37,11 @@ class HandleVisitorData
             //dont track internal
             $referrer = null;
         }
+        $referrer = $this->normalizeReferrer($referrer);
 
         
         $aff = $request->query('aff');
+        $now = now();
 
         $meta = [
             'ip'         => $ip,
@@ -48,7 +55,8 @@ class HandleVisitorData
             'fbclid'=> $request->query('fbclid'),
             'gclid'=> $request->query('gclid'),
             'msclkid'=> $request->query('msclkid'),
-            'date'=>date('Y-m-d')
+            'date'=>$now->format('Y-m-d'),
+            'slot'=>$this->visitSlot($now),
         ];
         $isMobile = preg_match('/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i', $request->userAgent());
         $isMobile = $isMobile ? 1 : 0;
@@ -86,8 +94,8 @@ class HandleVisitorData
             }
 
             $meta['visitor_uuid'] = $uuid;
-            $visitId = md5(serialize($meta));
             $meta['referrer'] =  $referrer;
+            $visitId = md5(serialize($meta));
 
 
             $visit = Visit::find($visitId);
@@ -115,5 +123,35 @@ class HandleVisitorData
 
 
         return $next($request);
+    }
+
+    protected function visitSlot($now): int
+    {
+        return ((int) $now->format('G')) * 4 + intdiv((int) $now->format('i'), 15) + 1;
+    }
+
+    protected function normalizeReferrer($referrer)
+    {
+        if (!is_string($referrer) || $referrer === '') {
+            return null;
+        }
+
+        $host = parse_url($referrer, PHP_URL_HOST);
+        if (!is_string($host) || $host === '') {
+            return $referrer;
+        }
+
+        return $this->isInternalReferrerHost($host) ? 'internal' : $referrer;
+    }
+
+    protected function isInternalReferrerHost(string $host): bool
+    {
+        $host = strtolower($host);
+
+        if (in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+            return true;
+        }
+
+        return $host === 'ifta-calculator.com' || str_ends_with($host, '.ifta-calculator.com');
     }
 }

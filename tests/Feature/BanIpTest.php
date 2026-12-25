@@ -19,4 +19,14 @@ class BanIpTest extends TestCase
 
         $this->get('/')->assertOk();
     }
+
+    public function test_rejects_an_address_inside_a_banned_cidr_range(): void
+    {
+        config([
+            'banned.ips' => [],
+            'banned.cidrs' => ['127.0.0.0/24'],
+        ]);
+
+        $this->get('/')->assertForbidden();
+    }
 }

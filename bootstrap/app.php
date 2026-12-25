@@ -1,4 +1,5 @@
 <?php
+
 // bootstrap/app.php
 
 use Illuminate\Foundation\Application;
@@ -15,24 +16,23 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
 
-
+        $middleware->prepend(\App\Http\Middleware\BanIp::class);
 
         // === Аналог $routeMiddleware (aliases) из старого Kernel ===
         $middleware->alias([
-            'localize'              => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRoutes::class,
-            'localizationRedirect'  => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
+            'localize' => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRoutes::class,
+            'localizationRedirect' => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
             'localeSessionRedirect' => \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
-            'localeCookieRedirect'  => \Mcamara\LaravelLocalization\Middleware\LocaleCookieRedirect::class,
-            'localeViewPath'        => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationViewPath::class,
-            'SetLocale'             => \App\Http\Middleware\SetLocale::class,
-            'handleVisitorData'     => \App\Http\Middleware\HandleVisitorData::class,
-            'EncryptCookies'        => \App\Http\Middleware\EncryptCookies::class,
+            'localeCookieRedirect' => \Mcamara\LaravelLocalization\Middleware\LocaleCookieRedirect::class,
+            'localeViewPath' => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationViewPath::class,
+            'SetLocale' => \App\Http\Middleware\SetLocale::class,
+            'handleVisitorData' => \App\Http\Middleware\HandleVisitorData::class,
+            'EncryptCookies' => \App\Http\Middleware\EncryptCookies::class,
         ]);
-        $middleware->removeFromGroup('web', [\Illuminate\Cookie\Middleware\EncryptCookies::class] );
+        $middleware->removeFromGroup('web', [\Illuminate\Cookie\Middleware\EncryptCookies::class]);
         $middleware->appendToGroup('web', [\App\Http\Middleware\HandleVisitorData::class, \App\Http\Middleware\EncryptCookies::class]);
 
-   
-       // dd($middleware->web());
+        // dd($middleware->web());
         // Примеры (опционально), если нужно вмешаться в группы:
         // $middleware->appendToGroup('web', \App\Http\Middleware\SomeGlobalWebMiddleware::class);
         // $middleware->prepend(\App\Http\Middleware\StartOfStack::class); // глобально
